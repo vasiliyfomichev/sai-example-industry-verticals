@@ -9,3 +9,11 @@ export const PREVIEW_WIDGET_ID = 'skywings_preview_search';
 export const SEARCH_WIDGET_ID = 'skywings_search_results';
 export const HOMEHIGHLIGHTED_WIDGET_ID = 'skywings_home_highlight';
 export const DESTINATIONS_WIDGET_ID = 'skywings_destination_search_results';
+
+export const SEARCH_CONFIG = {
+  env: process.env.NEXT_PUBLIC_SEARCH_ENV,
+  customerKey: process.env.NEXT_PUBLIC_SEARCH_CUSTOMER_KEY,
+  apiKey: process.env.NEXT_PUBLIC_SEARCH_API_KEY,
+};
+
+export const isSearchConfigured = Boolean(SEARCH_CONFIG.customerKey && SEARCH_CONFIG.apiKey);
