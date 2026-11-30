@@ -8,3 +8,11 @@ export const DEFAULT_IMG_URL = 'https://placehold.co/500x300?text=No Image';
 export const PREVIEW_WIDGET_ID = 'formalux_preview_search';
 export const SEARCH_WIDGET_ID = 'formalux_search_results';
 export const HOMEHIGHLIGHTED_WIDGET_ID = 'formalux_search_home_highlight_articles';
+
+export const SEARCH_CONFIG = {
+  env: process.env.NEXT_PUBLIC_SEARCH_ENV,
+  customerKey: process.env.NEXT_PUBLIC_SEARCH_CUSTOMER_KEY,
+  apiKey: process.env.NEXT_PUBLIC_SEARCH_API_KEY,
+};
+
+export const isSearchConfigured = Boolean(SEARCH_CONFIG.customerKey && SEARCH_CONFIG.apiKey);
