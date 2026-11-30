@@ -16,6 +16,55 @@ import client from 'lib/sitecore-client';
 import components from '.sitecore/component-map';
 import scConfig from 'sitecore.config';
 
+type FieldRecord = Record<string, unknown>;
+
+function isRecord(value: unknown): value is FieldRecord {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+// Page Builder includes the original DAM image in field metadata when CM returns an empty image.
+function restorePublicDamImages(node: unknown): void {
+  if (Array.isArray(node)) {
+    node.forEach(restorePublicDamImages);
+    return;
+  }
+  if (!isRecord(node)) return;
+
+  const metadata = node.metadata;
+  if (
+    isRecord(metadata) &&
+    metadata.fieldType === 'Image' &&
+    typeof metadata.rawValue === 'string'
+  ) {
+    const image = isRecord(node.value) ? node.value : {};
+    if (image.src || !/^<image\b/i.test(metadata.rawValue)) return;
+    const attributes: Record<string, string> = {};
+    const entities: Record<string, string> = { amp: '&', quot: '"', apos: "'", lt: '<', gt: '>' };
+    for (const match of metadata.rawValue.matchAll(/\s+([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)) {
+      attributes[match[1].toLowerCase()] = (match[2] ?? match[3]).replace(
+        /&(amp|quot|apos|lt|gt);/g,
+        (_, name: string) => entities[name]
+      );
+    }
+    if (
+      !attributes['dam-id'] ||
+      !/^https:\/\/starter-verticals-2\.sitecoresandbox\.cloud\/api\/public\/content\/[a-z0-9_-]+(?:\?[^#\s]*)?$/i.test(
+        attributes.src || ''
+      )
+    )
+      return;
+    node.value = {
+      ...image,
+      src: attributes.src,
+      alt: attributes.alt || '',
+      ...(/^\d+$/.test(attributes.width) && { width: attributes.width }),
+      ...(/^\d+$/.test(attributes.height) && { height: attributes.height }),
+    };
+    return;
+  }
+  Object.values(node).forEach(restorePublicDamImages);
+}
+
 const SitecorePage = ({ page, notFound, componentProps }: SitecorePageProps): JSX.Element => {
   useEffect(() => {
     // Since Sitecore Editor does not support Fast Refresh, need to refresh editor chromes after Fast Refresh finished
@@ -86,6 +135,7 @@ export const getStaticProps: GetStaticProps = async (context) => {
       : await client.getPage(path, { locale: context.locale });
   }
   if (page) {
+    if (context.preview) restorePublicDamImages(page.layout);
     props = {
       page,
       dictionary: await client.getDictionary({
