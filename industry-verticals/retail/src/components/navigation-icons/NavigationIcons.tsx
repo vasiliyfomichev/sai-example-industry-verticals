@@ -9,7 +9,7 @@ import { PopoverClose } from '@radix-ui/react-popover';
 import { MiniCart } from '../non-sitecore/MiniCart';
 import { LinkField } from '@sitecore-content-sdk/nextjs';
 import PreviewSearch from '../non-sitecore/search/PreviewSearch';
-import { PREVIEW_WIDGET_ID } from '@/constants/search';
+import { isSearchConfigured, PREVIEW_WIDGET_ID } from '@/constants/search';
 
 export type NavigationIconsProps = ComponentProps & {
   fields: {
@@ -64,12 +64,14 @@ export const Default = (props: NavigationIconsProps): JSX.Element => {
     <>
       <div className={`component navigation-icons ${props?.params?.styles?.trimEnd()}`} id={id}>
         <div className="flex items-center gap-3 p-4 lg:gap-5 [.component.header_&]:justify-end [.component.header_&]:px-0">
-          <button
-            onClick={() => setIsSearchOpen(!isSearchOpen)}
-            className="hover:text-accent text-foreground p-2 transition-colors"
-          >
-            <Search className="size-5" />
-          </button>
+          {isSearchConfigured && (
+            <button
+              onClick={() => setIsSearchOpen(!isSearchOpen)}
+              className="hover:text-accent text-foreground p-2 transition-colors"
+            >
+              <Search className="size-5" />
+            </button>
+          )}
 
           {showAccountIcon && (
             <IconDropdown icon={<User className="size-5" />} label="Account">
