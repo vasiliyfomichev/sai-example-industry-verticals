@@ -17,7 +17,7 @@ import {
 import { HeroBannerStyles, TitleSectionFlags } from '@/types/styleFlags';
 import { LoaderCircle, Search } from 'lucide-react';
 import FilterDropdown from '../non-sitecore/search/FilterDropdown';
-import { DESTINATIONS_WIDGET_ID } from '@/constants/search';
+import { isSearchConfigured, DESTINATIONS_WIDGET_ID } from '@/constants/search';
 
 export interface DestinationListingProps extends ComponentProps {
   params: { [key: string]: string };
@@ -254,7 +254,11 @@ export const Default = (props: DestinationListingProps) => {
       className={`component destination-listing ${props?.params?.styles?.trimEnd()}`}
       id={id}
     >
-      <DestinationListingWidget rfkId={DESTINATIONS_WIDGET_ID} {...props} />
+      {isSearchConfigured ? (
+        <DestinationListingWidget rfkId={DESTINATIONS_WIDGET_ID} {...props} />
+      ) : (
+        <p>Destination search is unavailable.</p>
+      )}
     </section>
   );
 };
