@@ -31,7 +31,11 @@ function restorePublicDamImages(node: unknown): void {
   if (!isRecord(node)) return;
 
   const metadata = node.metadata;
-  if (isRecord(metadata) && metadata.fieldType === 'Image' && typeof metadata.rawValue === 'string') {
+  if (
+    isRecord(metadata) &&
+    metadata.fieldType === 'Image' &&
+    typeof metadata.rawValue === 'string'
+  ) {
     const image = isRecord(node.value) ? node.value : {};
     if (image.src || !/^<image\b/i.test(metadata.rawValue)) return;
     const attributes: Record<string, string> = {};
@@ -42,7 +46,13 @@ function restorePublicDamImages(node: unknown): void {
         (_, name: string) => entities[name]
       );
     }
-    if (!attributes['dam-id'] || !/^https:\/\/starter-verticals-2\.sitecoresandbox\.cloud\/api\/public\/content\/[a-z0-9_-]+(?:\?[^#\s]*)?$/i.test(attributes.src || '')) return;
+    if (
+      !attributes['dam-id'] ||
+      !/^https:\/\/starter-verticals-2\.sitecoresandbox\.cloud\/api\/public\/content\/[a-z0-9_-]+(?:\?[^#\s]*)?$/i.test(
+        attributes.src || ''
+      )
+    )
+      return;
     node.value = {
       ...image,
       src: attributes.src,
