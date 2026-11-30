@@ -7,7 +7,7 @@ import { Drawer, DrawerTrigger, DrawerContent, DrawerClose } from '@/shadcn/comp
 import { Menu, Search, X } from 'lucide-react';
 import { usePathname, useSearchParams } from 'next/navigation';
 import PreviewSearch from '../non-sitecore/search/PreviewSearch';
-import { PREVIEW_WIDGET_ID } from '@/constants/search';
+import { isSearchConfigured, PREVIEW_WIDGET_ID } from '@/constants/search';
 
 export type HeaderProps = ComponentProps & {
   params: { [key: string]: string };
@@ -35,12 +35,14 @@ export const Default = (props: HeaderProps): JSX.Element => {
         </div>
 
         {/* Search Button */}
-        <button
-          onClick={() => setIsSearchOpen(!isSearchOpen)}
-          className="text-gray-700 transition-colors hover:text-blue-600"
-        >
-          <Search className="size-5" />
-        </button>
+        {isSearchConfigured && (
+          <button
+            onClick={() => setIsSearchOpen(!isSearchOpen)}
+            className="text-gray-700 transition-colors hover:text-blue-600"
+          >
+            <Search className="size-5" />
+          </button>
+        )}
 
         <div className="header-block hidden! lg:flex! lg:shrink-0">
           <Placeholder name={`header-right-${DynamicPlaceholderId}`} rendering={props.rendering} />
